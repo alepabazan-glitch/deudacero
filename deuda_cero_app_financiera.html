@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deuda Cero - App Financiera</title>
+    <style>
+        /* Modern Design System & CSS Variables */
+        :root {
+            --bg-main: #F7F3EA;
+            --bg-card: #FFFFFF;
+            --text-main: #1F1B16;
+            --text-muted: #6B7280;
+            --primary: #5C4033;
+            --primary-light: #E8DED2;
+            --accent-green: #16A34A;
+            --bg-green-soft: #DCFCE7;
+            --accent-red: #DC2626;
+            --accent-yellow: #F59E0B;
+            --accent-blue: #2563EB;
+            --border-color: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+            --transition: all 0.25s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #15110D;
+            --bg-card: #241C16;
+            --text-main: #F7F3EA;
+            --text-muted: #A39B93;
+            --primary: #B86B4B;
+            --primary-light: #382A21;
+            --accent-green: #22C55E;
+            --bg-green-soft: #1C3829;
+            --accent-red: #EF4444;
+            --accent-yellow: #FBBF24;
+            --accent-blue: #3B82F6;
+            --border-color: #3D3228;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            padding-bottom: 70px; /* Space for mobile nav */
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 0;
+            }
+        }
+
+        /* Container Layout */
+        .app-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent-green), var(--primary));
+            color: white;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-main);
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .logo-text p {
+                display: block;
+            }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-light);
+        }
+
+        .btn-danger {
+            background-color: var(--accent-red);
+            color: white;
+        }
+
+        .theme-toggle {
+            background: var(--primary-light);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            transition: var(--transition);
+        }
+
+        /* Main Container & Navigation Tabs */
+        .main-layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 1.25rem 1rem;
+            flex: 1;
+        }
+
+        /* Desktop Navigation */
+        .nav-tabs-wrapper {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 0.35rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .nav-tabs-wrapper {
+                display: block;
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.25rem;
+            list-style: none;
+            min-width: max-content;
+        }
+
+        .nav-item button {
+            background: transparent;
+            border: none;
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-item button:hover {
+            color: var(--text-main);
+            background-color: var(--primary-light);
+        }
+
+        .nav-item button.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Mobile Navigation Bar */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0.25rem;
+            z-index: 50;
+            box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        @media (min-width: 768px) {
+            .mobile-nav {
+                display: none;
+            }
+        }
+
+        .mobile-nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.68rem;
+            font-weight: 500;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+        }
+
+        .mobile-nav-btn svg {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 2px;
+            fill: currentColor;
+        }
+
+        .mobile-nav-btn.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Tab Content Panel Rules */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Common Cards and Layout Grid */
+        .grid {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .grid-2 { grid-template-columns: repeat(1, 1fr); }
+        .grid-3 { grid-template-columns: repeat(1, 1fr); }
+        .grid-4 { grid-template-columns: repeat(1, 1fr); }
+
+        @media (min-width: 640px) {
+            .grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .grid-3 { grid-template-columns: repeat(3, 1fr); }
+            .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .metric-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .metric-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+
+        .metric-subtext {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Banner Quote Component */
+        .banner-quote {
+            background: linear-gradient(135deg, var(--primary-light), var(--bg-card));
+            border-left: 5px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .banner-quote blockquote {
+            font-size: 1rem;
+            font-style: italic;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
+        }
+
+        .banner-quote p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.9rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(92, 64, 51, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .form-row-2 { grid-template-columns: repeat(2, 1fr); }
+            .form-row-3 { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* Data Tables */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        .data-table th {
+            background-color: var(--primary-light);
+            padding: 0.75rem 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 0.75rem 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: var(--radius-full);
+            text-transform: uppercase;
+        }
+
+        .badge-green { background-color: var(--bg-green-soft); color: var(--accent-green); }
+        .badge-red { background-color: #FEE2E2; color: var(--accent-red); }
+        .badge-yellow { background-color: #FEF3C7; color: var(--accent-yellow); }
+        .badge-blue { background-color: #DBEAFE; color: var(--accent-blue); }
+
+        /* Custom Progress Bars */
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background-color: var(--primary-light);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--accent-green);
+            border-radius: var(--radius-full);
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Quiz Component */
+        .quiz-option {
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            background-color: var(--bg-card);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--accent-green);
+            background-color: var(--bg-green-soft);
+        }
+
+        /* Checklist Items */
+        .checklist-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background-color: var(--bg-main);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .checklist-item.completed {
+            opacity: 0.7;
+            background-color: var(--primary-light);
+        }
+
+        .checklist-item.completed span {
+            text-decoration: line-through;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+        }
+
+        /* Modal Overlay System */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Toast Notification System */
+        .toast-container {
+            position: fixed;
+            bottom: 80px;
+            right: 1.25rem;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            pointer-events: none;
+        }
+
+        @media (min-width: 768px) {
+            .toast-container {
+                bottom: 1.5rem;
+            }
+        }
+
+        .toast {
+            background-color: var(--text-main);
+            color: var(--bg-main);
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: slideInRight 0.3s ease-out;
+            pointer-events: auto;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Legal Disclaimer Footer */
+        .legal-notice {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+            background-color: var(--bg-card);
+        }
+
+        /* Thermometer Widget */
+        .thermometer-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .thermometer-bar {
+            flex: 1;
+            height: 24px;
+            background-color: var(--primary-light);
+            border-radius: var(--radius-full);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .thermometer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-yellow), var(--accent-green));
+            border-radius: var(--radius-full);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Print / One Page Plan Styling */
+        .printable-page {
+            background-color: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            border: 2px dashed var(--border-color);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div class="logo-icon">0</div>
+                <div class="logo-text">
+                    <h1>Deuda Cero</h1>
+                    <p>Organiza tus deudas, elige tu estrategia y recupera claridad financiera</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline btn-sm" onclick="app.openWelcomeModal()" title="Ver Bienvenida">
+                    💡 Guía
+                </button>
+                <button class="theme-toggle" id="themeToggleBtn" onclick="app.toggleTheme()" title="Cambiar Tema">
+                    🌙
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-layout">
+        
+        <!-- Desktop Nav Tabs -->
+        <nav class="nav-tabs-wrapper">
+            <ul class="nav-tabs">
+                <li class="nav-item"><button class="active" onclick="app.switchTab('dashboard')">📊 Dashboard</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('debts')">💳 Deudas</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('radiography')">🩺 Radiografía</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('method')">🎯 Método</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('planner')">📅 Planificador</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('ants')">🐜 Gastos Hormiga</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('plan30')">🚀 Plan 30 Días</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('fund')">🛡️ Fondo & Extra</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('habits')">🌱 Hábitos</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('onepage')">📄 Plan 1-Página</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('history')">📜 Historial</button></li>
+                <li class="nav-item"><button onclick="app.switchTab('backup')">⚙️ Respaldo</button></li>
+            </ul>
+        </nav>
+
+        <!-- Tab 1: Dashboard -->
+        <section id="tab-dashboard" class="tab-panel active">
+            <div class="banner-quote">
+                <blockquote>“Las deudas no te definen.”</blockquote>
+                <p>Tus próximos movimientos sí pueden cambiar tu historia financiera.</p>
+            </div>
+
+            <div class="grid grid-4" style="margin-bottom: 1.5rem;">
+                <div class="card metric-card">
+                    <span class="metric-label">Total Adeudado</span>
+                    <span class="metric-value" id="dashTotalDebt">$0.00</span>
+                    <span class="metric-subtext" id="dashDebtCount">0 deudas registradas</span>
+                </div>
+                <div class="card metric-card">
+                    <span class="metric-label">Pago Mínimo Mensual</span>
+                    <span class="metric-value" id="dashMinPayment">$0.00</span>
+                    <span class="metric-subtext">Compromiso obligatorio</span>
+                </div>
+                <div class="card metric-card">
+                    <span class="metric-label">Pago Extra Disponible</span>
+                    <span class="metric-value" id="dashExtraPayment">$0.00</span>
+                    <span class="metric-subtext">Para acelerar tu libertad</span>
+                </div>
+                <div class="card metric-card">
+                    <span class="metric-label">Deuda Prioritaria</span>
+                    <span class="metric-value" style="font-size: 1.1rem; text-overflow: ellipsis; overflow: hidden;" id="dashPriorityDebt">Ninguna</span>
+                    <span class="metric-subtext" id="dashPriorityAmount">Siguiente a atacar</span>
+                </div>
+            </div>
+
+            <div class="grid grid-3" style="margin-bottom: 1.5rem;">
+                <div class="card metric-card">
+                    <span class="metric-label">Estrategia Elegida</span>
+                    <span class="metric-value" style="font-size: 1.25rem;" id="dashMethodName">Bola de Nieve</span>
+                    <span class="metric-subtext">Orden según tu perfil</span>
+                </div>
+                <div class="card metric-card">
+                    <span class="metric-label">Progreso General</span>
+                    <span class="metric-value" id="dashProgressPct">0%</span>
+                    <div class="progress-bar-bg" style="margin-top: 0.35rem;">
+                        <div class="progress-bar-fill" id="dashProgressBar" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="card metric-card">
+                    <span class="metric-label">Fondo de Emergencia</span>
+                    <span class="metric-value" id="dashFundCurrent">$0.00</span>
+                    <span class="metric-subtext" id="dashFundGoal">Meta: $1,000.00</span>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📌 Próximo Vencimiento</h2>
+                    </div>
+                    <div id="dashNextDue">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">No hay deudas pendienes registradas.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">⚡ Acciones Rápidas</h2>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="app.switchTab('debts'); app.openDebtModal();">+ Agregar Deuda</button>
+                        <button class="btn btn-success btn-sm" onclick="app.switchTab('planner'); app.openPaymentModal();">💰 Registrar Pago</button>
+                        <button class="btn btn-outline btn-sm" onclick="app.switchTab('method');">🎯 Elegir Método</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Deudas -->
+        <section id="tab-debts" class="tab-panel">
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h2 class="card-title">💳 Registro de Deudas</h2>
+                    <button class="btn btn-primary" onclick="app.openDebtModal()">+ Nueva Deuda</button>
+                </div>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Anota cada una de tus deudas sin juzgarte. Tener el mapa completo es el primer paso para dominar tus finanzas.
+                </p>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Prioridad</th>
+                                <th>Deuda</th>
+                                <th>Tipo</th>
+                                <th>Saldo Restante</th>
+                                <th>Interés %</th>
+                                <th>Pago Mín.</th>
+                                <th>Estado</th>
+                                <th>Progreso</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="debtsTableBody">
+                            <!-- JS injected rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Radiografía Financiera -->
+        <section id="tab-radiography" class="tab-panel">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🩺 Tus Números Reales</h2>
+                    </div>
+                    <form id="radiographyForm" onsubmit="app.saveRadiography(event)">
+                        <div class="form-group">
+                            <label class="form-label">Ingreso Neto Mensual ($)</label>
+                            <input type="number" id="radIncome" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gastos Fijos Necesarios ($)</label>
+                            <input type="number" id="radFixed" class="form-control" step="0.01" placeholder="Vivienda, comida, servicios..." required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gastos Variables Aprox. ($)</label>
+                            <input type="number" id="radVariable" class="form-control" step="0.01" placeholder="Ocio, gustos, imprevistos..." required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pago Mínimo Total en Deudas ($)</label>
+                            <input type="number" id="radMinDebt" class="form-control" step="0.01" readonly style="opacity: 0.8;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Dinero Extra Disponible para Deudas ($)</label>
+                            <input type="number" id="radExtraAvailable" class="form-control" step="0.01" required placeholder="Ingreso libre para abonar extra">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Guardar Radiografía</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📈 Diagnóstico Financiero</h2>
+                    </div>
+                    <div class="grid" style="gap: 1rem;">
+                        <div>
+                            <span class="metric-label">Porcentaje de Ingreso Comprometido en Deudas</span>
+                            <div class="metric-value" id="radPctDebt">0%</div>
+                        </div>
+                        <div>
+                            <span class="metric-label">Margen Libre Residual</span>
+                            <div class="metric-value" id="radFreeMargin">$0.00</div>
+                        </div>
+                        <div>
+                            <span class="metric-label">Nivel de Presión Financiera</span>
+                            <div style="margin-top: 0.35rem;" id="radPressureBadge">
+                                <span class="badge badge-green">Manejable</span>
+                            </div>
+                        </div>
+                        <div id="radEmpatheticMessage" style="font-size: 0.85rem; color: var(--text-muted); background: var(--primary-light); padding: 0.75rem; border-radius: var(--radius-md);">
+                            Completa tus datos para ver un diagnóstico preciso.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 4: Selector de Método -->
+        <section id="tab-method" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎯 Test: Elige tu Estrategia Ideal</h2>
+                </div>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                    Responde estas 4 preguntas simples para que el sistema ordene automáticamente tus deudas con la estrategia más adaptada a ti.
+                </p>
+
+                <div id="quizContainer">
+                    <div class="form-group">
+                        <label class="form-label">1. ¿Necesitas victorias visuales y motivación rápida para mantener la constancia?</label>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(1, true, this)">
+                            <span>Sí, ver deudas liquidadas rápido me impulsa</span>
+                        </div>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(1, false, this)">
+                            <span>No, prefiero optimizar matemáticamente</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">2. ¿Tu objetivo principal es pagar la menor cantidad posible de intereses totales?</label>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(2, true, this)">
+                            <span>Sí, quiero ahorrar hasta el último centavo de interés</span>
+                        </div>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(2, false, this)">
+                            <span>No necesariamente, prefiero tranquilidad mental</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">3. ¿Existe una deuda específica que te quita el sueño o te genera ansiedad extrema?</label>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(3, true, this)">
+                            <span>Sí, hay un acreedor o persona que me estresa demasiado</span>
+                        </div>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(3, false, this)">
+                            <span>No, todas me estresan por igual</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">4. ¿Eres disciplinado y constante con planes de largo plazo?</label>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(4, true, this)">
+                            <span>Sí, puedo mantener el enfoque sin importar el tiempo</span>
+                        </div>
+                        <div class="quiz-option" onclick="app.setQuizAnswer(4, false, this)">
+                            <span>A veces me cuesta mantener la disciplina si no veo cambios</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success" onclick="app.calculateQuizMethod()" style="width: 100%; margin-top: 1rem;">Calcular Estrategia Recomendada</button>
+                </div>
+
+                <div id="methodResult" style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+                    <!-- Results injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 5: Planificador y Calculadora -->
+        <section id="tab-planner" class="tab-panel">
+            <div class="grid grid-2" style="margin-bottom: 1.5rem;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🎯 Objetivo Activo de Pago</h2>
+                    </div>
+                    <div id="plannerActiveDebt">
+                        <!-- Dynamic active debt -->
+                    </div>
+                    <button class="btn btn-success" onclick="app.openPaymentModal()" style="width: 100%; margin-top: 1rem;">💰 Registrar Nuevo Pago</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🧮 Simulación de Pago Extra</h2>
+                    </div>
+                    <form id="extraCalcForm" onsubmit="app.calculateExtraPayment(event)">
+                        <div class="form-group">
+                            <label class="form-label">Deuda a Simular</label>
+                            <select id="calcDebtSelect" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Abono Extra Mensual Adicional ($)</label>
+                            <input type="number" id="calcExtraAmount" class="form-control" step="0.01" required placeholder="Ej: 50.00">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Calcular Impacto</button>
+                    </form>
+
+                    <div id="extraCalcResult" style="margin-top: 1rem; display: none;" class="banner-quote">
+                        <!-- Calc output -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 6: Gastos Hormiga -->
+        <section id="tab-ants" class="tab-panel">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🐜 Registrar Gasto Hormiga</h2>
+                    </div>
+                    <form id="antForm" onsubmit="app.addAntExpense(event)">
+                        <div class="form-group">
+                            <label class="form-label">Nombre del Gasto</label>
+                            <input type="text" id="antName" class="form-control" placeholder="Café diario, suscripción no usada..." required>
+                        </div>
+                        <div class="form-row form-row-2">
+                            <div class="form-group">
+                                <label class="form-label">Monto ($)</label>
+                                <input type="number" id="antAmount" class="form-control" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Frecuencia</label>
+                                <select id="antFreq" class="form-control" required>
+                                    <option value="diario">Diario</option>
+                                    <option value="semanal">Semanal</option>
+                                    <option value="mensual">Mensual</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Categoría</label>
+                            <select id="antCat" class="form-control" required>
+                                <option value="café/snacks">Café / Snacks</option>
+                                <option value="delivery">Delivery / Comida rápida</option>
+                                <option value="suscripciones">Suscripciones / Streaming</option>
+                                <option value="compras impulsivas">Compras impulsivas</option>
+                                <option value="apps">Apps / Juegos</option>
+                                <option value="transporte">Transporte no planificado</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Registrar Gasto Hormiga</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">💸 Impacto en tus Deudas</h2>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <span class="metric-label">Total en Gastos Hormiga Mensuales</span>
+                        <div class="metric-value" id="antTotalMonthly" style="color: var(--accent-red);">$0.00</div>
+                        <span class="metric-subtext" id="antTotalAnnual">Eso equivale a $0.00 al año</span>
+                    </div>
+
+                    <div id="antInsightBox" class="banner-quote" style="display: none;">
+                        <!-- Insight statement -->
+                    </div>
+
+                    <div class="table-responsive" style="margin-top: 1rem;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Gasto</th>
+                                    <th>Cat.</th>
+                                    <th>Mensual</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="antTableBody">
+                                <!-- Ant items -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 7: Plan 30 Días -->
+        <section id="tab-plan30" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🚀 Plan de Emergencia de 30 Días</h2>
+                    <span class="badge badge-green" id="plan30Progress">0% completado</span>
+                </div>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                    Sigue esta hoja de ruta semana a semana para romper la inercia del endeudamiento.
+                </p>
+
+                <div class="grid grid-2">
+                    <div class="card" style="background-color: var(--bg-main);">
+                        <h3 style="font-size: 1rem; color: var(--primary); margin-bottom: 0.75rem;">Semana 1 — Ordenar y Reducir</h3>
+                        <div class="checklist-group">
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w1_1', this)"> <span>Completar tabla con todas mis deudas reales</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w1_2', this)"> <span>Cancelar al menos una suscripción innecesaria</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w1_3', this)"> <span>Calcular mi ingreso neto real disponible</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w1_4', this)"> <span>Listar y sumar mis gastos hormiga</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w1_5', this)"> <span>Elegir un método de prioridad (Bola de Nieve/Avalancha)</span></label>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background-color: var(--bg-main);">
+                        <h3 style="font-size: 1rem; color: var(--primary); margin-bottom: 0.75rem;">Semana 2 — Negociar y Liberar</h3>
+                        <div class="checklist-group">
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w2_1', this)"> <span>Llamar a un acreedor para negociar tasa o cuota</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w2_2', this)"> <span>Buscar 3 objetos sin uso en casa para vender</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w2_3', this)"> <span>Publicar objetos en Marketplace / Venta local</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w2_4', this)"> <span>Planificar menú semanal de cocina económica</span></label>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background-color: var(--bg-main);">
+                        <h3 style="font-size: 1rem; color: var(--primary); margin-bottom: 0.75rem;">Semana 3 — Avanzar y Ganar</h3>
+                        <div class="checklist-group">
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w3_1', this)"> <span>Hacer un pago extra directamente a la deuda prioridad</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w3_2', this)"> <span>Explorar o iniciar una fuente de ingreso extra</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w3_3', this)"> <span>Revisar contrataciones de luz/gas/móvil para reducir</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w3_4', this)"> <span>Completar un mini reto de 7 días sin gastos no esenciales</span></label>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background-color: var(--bg-main);">
+                        <h3 style="font-size: 1rem; color: var(--primary); margin-bottom: 0.75rem;">Semana 4 — Evaluar y Consolidar</h3>
+                        <div class="checklist-group">
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w4_1', this)"> <span>Calcular el dinero total liberado este primer mes</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w4_2', this)"> <span>Ajustar o reconfirmar el método elegido</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w4_3', this)"> <span>Planificar los objetivos del siguiente mes</span></label>
+                            <label class="checklist-item"><input type="checkbox" onchange="app.togglePlanTask('w4_4', this)"> <span>Celebrar tu avance con una actividad libre de costo</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 8: Fondo de Emergencia e Ingresos Extra -->
+        <section id="tab-fund" class="tab-panel">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🛡️ Termómetro del Fondo de Emergencia</h2>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        Tener un pequeño colchón evita que ante cualquier imprevisto tengas que recurrir nuevamente a las tarjetas de crédito.
+                    </p>
+
+                    <div class="thermometer-wrapper">
+                        <div class="thermometer-bar">
+                            <div class="thermometer-fill" id="fundThermometerFill" style="width: 0%;"></div>
+                        </div>
+                        <span style="font-weight: 800; font-size: 1.1rem;" id="fundThermometerPct">0%</span>
+                    </div>
+
+                    <form id="fundForm" onsubmit="app.saveFund(event)">
+                        <div class="form-group">
+                            <label class="form-label">Aporte Actual ($)</label>
+                            <input type="number" id="fundCurrent" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Meta de Fondo ($)</label>
+                            <input type="number" id="fundGoal" class="form-control" step="0.01" required placeholder="Ej: 1000 para inicio">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Aporte Mensual Planificado ($)</label>
+                            <input type="number" id="fundMonthly" class="form-control" step="0.01" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Actualizar Fondo</button>
+                    </form>
+
+                    <div style="margin-top: 1.25rem; font-size: 0.8rem; color: var(--text-muted); background: var(--primary-light); padding: 0.75rem; border-radius: var(--radius-md);">
+                        💡 <strong>Recomendación:</strong><br>
+                        • 1ª Meta: <strong>$1,000</strong> como mini-fondo de contingencia.<br>
+                        • 2ª Meta: <strong>3 a 6 meses</strong> de gastos básicos indispensables.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">💡 Ideas de Ingresos Extra</h2>
+                    </div>
+                    <div id="extraIncomeLibrary" style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 480px; overflow-y: auto;">
+                        <!-- JS injected ideas -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 9: Hábitos Anti-Deuda -->
+        <section id="tab-habits" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🌱 Check-list de Hábitos Anti-Deuda</h2>
+                </div>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                    Los hábitos diarios son el verdadero escudo financiero a largo plazo.
+                </p>
+
+                <div class="checklist-group" id="habitsList">
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h1', this)"> <span><strong>Regla de 24 horas:</strong> Esperar un día completo antes de hacer cualquier compra no planificada.</span></label>
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h2', this)"> <span><strong>Revisión semanal:</strong> Mirar los saldos bancarios y movimientos al menos una vez por semana.</span></label>
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h3', this)"> <span><strong>Lista de compras cerrada:</strong> Nunca ir al supermercado o compras sin una lista estricta.</span></label>
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h4', this)"> <span><strong>Quitar tarjetas guardadas:</strong> Borrar los datos de tarjeta autofrenados en el navegador.</span></label>
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h5', this)"> <span><strong>Eliminar apps de compra compulsiva:</strong> Desinstalar accesos rápidos de shopping del móvil.</span></label>
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h6', this)"> <span><strong>Ahorro automático:</strong> Transferir el aporte al fondo de emergencia el mismo día de cobrar.</span></label>
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h7', this)"> <span><strong>Presupuesto 50/30/20 simplificado:</strong> Separar necesidades, gustos y deudas/ahorro.</span></label>
+                    <label class="checklist-item"><input type="checkbox" onchange="app.toggleHabit('h8', this)"> <span><strong>Comparación positiva:</strong> Comparar mi avance con mi propio yo del mes pasado, no con los demás.</span></label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 10: Plan en Una Página -->
+        <section id="tab-onepage" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📄 Tu Plan Financiero Personalizado</h2>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-outline btn-sm" onclick="app.copyOnePagePlan()">📋 Copiar Texto</button>
+                        <button class="btn btn-primary btn-sm" onclick="app.downloadOnePagePlan()">📥 Descargar .txt</button>
+                    </div>
+                </div>
+
+                <div class="printable-page" id="onePageContainer">
+                    <!-- Dynamic summary generated in JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 11: Historial y Gráficos -->
+        <section id="tab-history" class="tab-panel">
+            <div class="grid grid-2" style="margin-bottom: 1.5rem;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📊 Visualización por Deuda</h2>
+                    </div>
+                    <div id="debtBarChart" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                        <!-- JS generated bars -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📜 Historial de Pagos Realizados</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Deuda</th>
+                                    <th>Monto</th>
+                                    <th>Tipo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentHistoryBody">
+                                <!-- JS items -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 12: Exportación y Respaldo -->
+        <section id="tab-backup" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚙️ Gestión de Datos y Copias de Seguridad</h2>
+                </div>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                    Tus datos se guardan exclusivamente en tu navegador (localStorage). Puedes respaldarlos o transferirlos a otro dispositivo libremente.
+                </p>
+
+                <div class="grid grid-2">
+                    <div class="card" style="background-color: var(--bg-main);">
+                        <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">📤 Exportar Respaldo</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Descarga un archivo JSON con toda tu información guardada.</p>
+                        <button class="btn btn-primary" onclick="app.exportBackupJSON()">Descargar Backup JSON</button>
+                    </div>
+
+                    <div class="card" style="background-color: var(--bg-main);">
+                        <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">📥 Importar Respaldo</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Selecciona un archivo JSON previamente exportado para restaurarlo.</p>
+                        <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="app.importBackupJSON(event)">
+                        <button class="btn btn-outline" onclick="document.getElementById('importFileInput').click()">Seleccionar JSON</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: right;">
+                    <button class="btn btn-danger" onclick="app.confirmResetData()">⚠️ Borrar Todos mis Datos</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Legal Notice Footer -->
+    <footer class="legal-notice">
+        <p><strong>Deuda Cero</strong> — Esta app es una herramienta educativa de organización financiera. No reemplaza asesoría financiera, legal o profesional.</p>
+    </footer>
+
+    <!-- Mobile Navigation Bar -->
+    <nav class="mobile-nav">
+        <button class="mobile-nav-btn active" onclick="app.switchTab('dashboard', this)">
+            <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            Dashboard
+        </button>
+        <button class="mobile-nav-btn" onclick="app.switchTab('debts', this)">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+            Deudas
+        </button>
+        <button class="mobile-nav-btn" onclick="app.switchTab('planner', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+            Plan
+        </button>
+        <button class="mobile-nav-btn" onclick="app.switchTab('ants', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            Gastos
+        </button>
+        <button class="mobile-nav-btn" onclick="app.switchTab('onepage', this)">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            Resumen
+        </button>
+    </nav>
+
+    <!-- Debt Creation/Edit Modal -->
+    <div class="modal-overlay" id="debtModal">
+        <div class="modal-card">
+            <div class="card-header">
+                <h3 class="card-title" id="debtModalTitle">Registrar Nueva Deuda</h3>
+                <button class="btn btn-outline btn-sm" onclick="app.closeModal('debtModal')">✕</button>
+            </div>
+            <form id="debtForm" onsubmit="app.saveDebt(event)">
+                <input type="hidden" id="debtId">
+                <div class="form-group">
+                    <label class="form-label">Nombre de la Deuda</label>
+                    <input type="text" id="debtName" class="form-control" placeholder="Ej: Tarjeta Santander, Préstamo Pedro" required>
+                </div>
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Monto Total Inicial ($)</label>
+                        <input type="number" id="debtInitialAmount" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Saldo Restante ($)</label>
+                        <input type="number" id="debtCurrentBalance" class="form-control" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Interés Anual (%)</label>
+                        <input type="number" id="debtInterest" class="form-control" step="0.01" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Pago Mínimo Mensual ($)</label>
+                        <input type="number" id="debtMinPayment" class="form-control" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Próximo Vencimiento (Día del mes)</label>
+                        <input type="number" id="debtDueDate" class="form-control" min="1" max="31" placeholder="Ej: 15" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Estado</label>
+                        <select id="debtStatus" class="form-control" required>
+                            <option value="al día">Al día</option>
+                            <option value="atrasada">Atrasada</option>
+                            <option value="en negociación">En negociación</option>
+                            <option value="liquidada">Liquidada</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo de Deuda</label>
+                    <select id="debtType" class="form-control" required>
+                        <option value="tarjeta">Tarjeta de Crédito</option>
+                        <option value="préstamo personal">Préstamo Personal</option>
+                        <option value="deuda familiar">Deuda Familiar / Amigos</option>
+                        <option value="financiación tienda">Financiación Tienda</option>
+                        <option value="crédito educativo">Crédito Educativo</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Guardar Deuda</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-card">
+            <div class="card-header">
+                <h3 class="card-title">💰 Registrar Pago</h3>
+                <button class="btn btn-outline btn-sm" onclick="app.closeModal('paymentModal')">✕</button>
+            </div>
+            <form id="paymentForm" onsubmit="app.savePayment(event)">
+                <div class="form-group">
+                    <label class="form-label">Seleccionar Deuda</label>
+                    <select id="payDebtSelect" class="form-control" required></select>
+                </div>
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Monto Abonado ($)</label>
+                        <input type="number" id="payAmount" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fecha del Pago</label>
+                        <input type="date" id="payDate" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo de Pago</label>
+                    <select id="payType" class="form-control" required>
+                        <option value="pago mínimo">Pago Mínimo</option>
+                        <option value="pago extra">Pago Extra (Acelerador)</option>
+                        <option value="liquidación">Liquidación Total</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 0.5rem;">Aplicar Pago</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Welcome Onboarding Modal -->
+    <div class="modal-overlay" id="welcomeModal">
+        <div class="modal-card" style="text-align: center;">
+            <div class="logo-icon" style="margin: 0 auto 1rem auto; width: 50px; height: 50px; font-size: 1.5rem;">0</div>
+            <h2 style="font-size: 1.35rem; margin-bottom: 0.75rem; color: var(--text-main);">
+                “Salir de deudas empieza cuando dejas de evitarlas.”
+            </h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                No necesitas tener todo resuelto hoy. Solo necesitas mirar tus números con claridad y dar el primer paso.
+            </p>
+            <button class="btn btn-primary" onclick="app.closeModal('welcomeModal')" style="width: 100%; font-size: 1rem; padding: 0.75rem;">
+                Empezar mi plan
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        /**
+         * Deuda Cero - Application Core Architecture
+         */
+        const STORAGE_KEY = 'deudaCeroData_v1';
+
+        // Ideas Library
+        const EXTRA_INCOME_IDEAS = [
+            {
+                id: 'idea1',
+                title: 'Vender productos digitales o plantillas',
+                req: 'Conocimiento en Excel, Canva o redacción',
+                step: 'Crear una plantilla útil y ofrecerla en redes',
+                gain: '$50 - $300 / mes',
+                diff: 'Fácil',
+                time: '3 - 5 hrs / sem'
+            },
+            {
+                id: 'idea2',
+                title: 'Servicios Freelance (Redacción / Diseño)',
+                req: 'Habilidad técnica o creativa',
+                step: 'Crear perfil en Workana, Fiverr o Upwork',
+                gain: '$100 - $500 / mes',
+                diff: 'Media',
+                time: '5 - 10 hrs / sem'
+            },
+            {
+                id: 'idea3',
+                title: 'Clases particulares o asesorías',
+                req: 'Dominar un idioma o materia escolar',
+                step: 'Ofrecer tutorías a vecinos o grupos locales',
+                gain: '$80 - $250 / mes',
+                diff: 'Fácil',
+                time: '2 - 4 hrs / sem'
+            },
+            {
+                id: 'idea4',
+                title: 'Venta de artículos sin uso (Declutter)',
+                req: 'Ropa, electrónicos o muebles archivados',
+                step: 'Tomar fotos claras y publicar en Marketplace',
+                gain: '$100 - $400 único',
+                diff: 'Muy Fácil',
+                time: '2 hrs una vez'
+            },
+            {
+                id: 'idea5',
+                title: 'Asistencia con Inteligencia Artificial',
+                req: 'Manejo básico de ChatGPT / Claude',
+                step: 'Ofrecer redactar correos o resúmenes a pymes',
+                gain: '$150 - $400 / mes',
+                diff: 'Media',
+                time: '4 - 8 hrs / sem'
+            }
+        ];
+
+        class App {
+            constructor() {
+                this.data = this.loadData();
+                this.quizAnswers = {};
+                this.init();
+            }
+
+            loadData() {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    try {
+                        return JSON.parse(saved);
+                    } catch (e) {
+                        console.error('Error loading state:', e);
+                    }
+                }
+                // Default Application State
+                return {
+                    theme: 'light',
+                    hasSeenWelcome: false,
+                    debts: [],
+                    radiography: {
+                        income: 0,
+                        fixed: 0,
+                        variable: 0,
+                        extraAvailable: 0
+                    },
+                    method: 'snowball', // 'snowball' | 'avalanche' | 'emotional' | 'mixed'
+                    payments: [],
+                    expenses: [],
+                    plan30: {},
+                    fund: {
+                        current: 0,
+                        goal: 1000,
+                        monthly: 50
+                    },
+                    habits: {},
+                    favIdeas: {}
+                };
+            }
+
+            saveData() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+                this.renderAll();
+            }
+
+            init() {
+                // Apply theme
+                document.documentElement.setAttribute('data-theme', this.data.theme);
+                document.getElementById('themeToggleBtn').innerText = this.data.theme === 'dark' ? '☀️' : '🌙';
+
+                // First visit check
+                if (!this.data.hasSeenWelcome) {
+                    this.data.hasSeenWelcome = true;
+                    this.saveData();
+                    this.openModal('welcomeModal');
+                }
+
+                // Initial Payments Form Date
+                document.getElementById('payDate').value = new Date().toISOString().split('T')[0];
+
+                this.renderAll();
+            }
+
+            showToast(message) {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.innerHTML = `<span>✅</span> <span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2500);
+            }
+
+            toggleTheme() {
+                this.data.theme = this.data.theme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', this.data.theme);
+                document.getElementById('themeToggleBtn').innerText = this.data.theme === 'dark' ? '☀️' : '🌙';
+                this.saveData();
+            }
+
+            switchTab(tabId, btnElement) {
+                document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+                const target = document.getElementById(`tab-${tabId}`);
+                if (target) target.classList.add('active');
+
+                // Desktop Nav Active State
+                document.querySelectorAll('.nav-item button').forEach(btn => btn.classList.remove('active'));
+                const deskBtn = Array.from(document.querySelectorAll('.nav-item button'))
+                    .find(b => b.getAttribute('onclick')?.includes(`'${tabId}'`));
+                if (deskBtn) deskBtn.classList.add('active');
+
+                // Mobile Nav Active State
+                document.querySelectorAll('.mobile-nav-btn').forEach(btn => btn.classList.remove('active'));
+                if (btnElement) btnElement.classList.add('active');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            openModal(id) {
+                document.getElementById(id).classList.add('active');
+            }
+
+            closeModal(id) {
+                document.getElementById(id).classList.remove('active');
+            }
+
+            openWelcomeModal() {
+                this.openModal('welcomeModal');
+            }
+
+            renderAll() {
+                this.sortDebtsByMethod();
+                this.renderDashboard();
+                this.renderDebtsTable();
+                this.renderRadiography();
+                this.renderPlanner();
+                this.renderAntExpenses();
+                this.renderPlan30();
+                this.renderFundAndExtra();
+                this.renderHabits();
+                this.renderOnePagePlan();
+                this.renderHistory();
+            }
+
+            getSortedDebts() {
+                const debtsCopy = [...this.data.debts];
+                const activeDebts = debtsCopy.filter(d => d.status !== 'liquidada');
+
+                if (this.data.method === 'snowball') {
+                    // Smallest balance first
+                    activeDebts.sort((a, b) => a.currentBalance - b.currentBalance);
+                } else if (this.data.method === 'avalanche') {
+                    // Highest interest rate first
+                    activeDebts.sort((a, b) => b.interest - a.interest);
+                } else if (this.data.method === 'emotional') {
+                    // Filter or default order, prioritize high stress (simulate high min payment or custom order)
+                    activeDebts.sort((a, b) => b.minPayment - a.minPayment);
+                } else if (this.data.method === 'mixed') {
+                    // Smallest balance first for debt #1, then highest interest for remaining
+                    if (activeDebts.length > 1) {
+                        activeDebts.sort((a, b) => a.currentBalance - b.currentBalance);
+                        const first = activeDebts.shift();
+                        activeDebts.sort((a, b) => b.interest - a.interest);
+                        activeDebts.unshift(first);
+                    }
+                }
+
+                const liquidated = debtsCopy.filter(d => d.status === 'liquidada');
+                return [...activeDebts, ...liquidated];
+            }
+
+            sortDebtsByMethod() {
+                // Applied dynamically in getSortedDebts
+            }
+
+            renderDashboard() {
+                const totalDebt = this.data.debts.reduce((sum, d) => d.status !== 'liquidada' ? sum + d.currentBalance : sum, 0);
+                const initialTotal = this.data.debts.reduce((sum, d) => sum + d.initialAmount, 0);
+                const totalMinPay = this.data.debts.reduce((sum, d) => d.status !== 'liquidada' ? sum + d.minPayment : sum, 0);
+                
+                const sorted = this.getSortedDebts();
+                const priority = sorted.find(d => d.status !== 'liquidada');
+
+                document.getElementById('dashTotalDebt').innerText = `$${totalDebt.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                document.getElementById('dashDebtCount').innerText = `${this.data.debts.filter(d => d.status !== 'liquidada').length} deudas activas`;
+                document.getElementById('dashMinPayment').innerText = `$${totalMinPay.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                document.getElementById('dashExtraPayment').innerText = `$${(this.data.radiography.extraAvailable || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                
+                if (priority) {
+                    document.getElementById('dashPriorityDebt').innerText = priority.name;
+                    document.getElementById('dashPriorityAmount').innerText = `Saldo: $${priority.currentBalance.toLocaleString('en-US')}`;
+                } else {
+                    document.getElementById('dashPriorityDebt').innerText = '¡Sin deudas!';
+                    document.getElementById('dashPriorityAmount').innerText = 'Libertad financiera';
+                }
+
+                const methodNames = {
+                    snowball: 'Bola de Nieve',
+                    avalanche: 'Avalancha',
+                    emotional: 'Emocional',
+                    mixed: 'Mixto'
+                };
+                document.getElementById('dashMethodName').innerText = methodNames[this.data.method] || 'Bola de Nieve';
+
+                // Overall progress pct
+                let progressPct = 0;
+                if (initialTotal > 0) {
+                    progressPct = Math.min(100, Math.max(0, Math.round(((initialTotal - totalDebt) / initialTotal) * 100)));
+                }
+                document.getElementById('dashProgressPct').innerText = `${progressPct}%`;
+                document.getElementById('dashProgressBar').style.width = `${progressPct}%`;
+
+                // Fund
+                document.getElementById('dashFundCurrent').innerText = `$${(this.data.fund.current || 0).toLocaleString('en-US')}`;
+                document.getElementById('dashFundGoal').innerText = `Meta: $${(this.data.fund.goal || 1000).toLocaleString('en-US')}`;
+
+                // Next due date
+                const nextDueContainer = document.getElementById('dashNextDue');
+                if (priority && priority.dueDate) {
+                    nextDueContainer.innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <strong style="font-size: 1rem;">${priority.name}</strong>
+                                <p style="font-size: 0.8rem; color: var(--text-muted);">Vence el día <strong>${priority.dueDate}</strong> de cada mes</p>
+                            </div>
+                            <span class="badge badge-yellow">Próximo</span>
+                        </div>
+                    `;
+                } else {
+                    nextDueContainer.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">No hay vencimientos pendientes.</p>`;
+                }
+            }
+
+            openDebtModal(debtId = null) {
+                const modalTitle = document.getElementById('debtModalTitle');
+                const form = document.getElementById('debtForm');
+                form.reset();
+
+                if (debtId) {
+                    const d = this.data.debts.find(item => item.id === debtId);
+                    if (d) {
+                        modalTitle.innerText = 'Editar Deuda';
+                        document.getElementById('debtId').value = d.id;
+                        document.getElementById('debtName').value = d.name;
+                        document.getElementById('debtInitialAmount').value = d.initialAmount;
+                        document.getElementById('debtCurrentBalance').value = d.currentBalance;
+                        document.getElementById('debtInterest').value = d.interest;
+                        document.getElementById('debtMinPayment').value = d.minPayment;
+                        document.getElementById('debtDueDate').value = d.dueDate;
+                        document.getElementById('debtStatus').value = d.status;
+                        document.getElementById('debtType').value = d.type;
+                    }
+                } else {
+                    modalTitle.innerText = 'Registrar Nueva Deuda';
+                    document.getElementById('debtId').value = '';
+                }
+
+                this.openModal('debtModal');
+            }
+
+            saveDebt(event) {
+                event.preventDefault();
+                const id = document.getElementById('debtId').value || 'debt_' + Date.now();
+                const debtObj = {
+                    id,
+                    name: document.getElementById('debtName').value.trim(),
+                    initialAmount: parseFloat(document.getElementById('debtInitialAmount').value) || 0,
+                    currentBalance: parseFloat(document.getElementById('debtCurrentBalance').value) || 0,
+                    interest: parseFloat(document.getElementById('debtInterest').value) || 0,
+                    minPayment: parseFloat(document.getElementById('debtMinPayment').value) || 0,
+                    dueDate: parseInt(document.getElementById('debtDueDate').value) || 1,
+                    status: document.getElementById('debtStatus').value,
+                    type: document.getElementById('debtType').value
+                };
+
+                const existingIndex = this.data.debts.findIndex(d => d.id === id);
+                if (existingIndex > -1) {
+                    this.data.debts[existingIndex] = debtObj;
+                } else {
+                    this.data.debts.push(debtObj);
+                }
+
+                this.closeModal('debtModal');
+                this.saveData();
+                this.showToast('Deuda guardada correctamente');
+            }
+
+            deleteDebt(id) {
+                if (confirm('¿Estás seguro de que deseas eliminar esta deuda?')) {
+                    this.data.debts = this.data.debts.filter(d => d.id !== id);
+                    this.saveData();
+                    this.showToast('Deuda eliminada');
+                }
+            }
+
+            renderDebtsTable() {
+                const tbody = document.getElementById('debtsTableBody');
+                tbody.innerHTML = '';
+
+                const sorted = this.getSortedDebts();
+
+                if (sorted.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No has registrado ninguna deuda aún. Completa el formulario para empezar.</td></tr>`;
+                    return;
+                }
+
+                sorted.forEach((d, index) => {
+                    const tr = document.createElement('tr');
+                    const isLiquidated = d.status === 'liquidada';
+                    
+                    let pct = 100;
+                    if (d.initialAmount > 0) {
+                        pct = Math.min(100, Math.max(0, Math.round(((d.initialAmount - d.currentBalance) / d.initialAmount) * 100)));
+                    }
+
+                    let badgeClass = 'badge-blue';
+                    if (d.status === 'liquidada') badgeClass = 'badge-green';
+                    if (d.status === 'atrasada') badgeClass = 'badge-red';
+                    if (d.status === 'en negociación') badgeClass = 'badge-yellow';
+
+                    tr.innerHTML = `
+                        <td><strong>#${index + 1}</strong></td>
+                        <td><strong>${d.name}</strong></td>
+                        <td style="text-transform: capitalize;">${d.type}</td>
+                        <td style="font-weight: 700; color: ${isLiquidated ? 'var(--accent-green)' : 'var(--text-main)'}">
+                            $${d.currentBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                        </td>
+                        <td>${d.interest}%</td>
+                        <td>$${d.minPayment.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                        <td><span class="badge ${badgeClass}">${d.status}</span></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div class="progress-bar-bg" style="width: 60px;">
+                                    <div class="progress-bar-fill" style="width: ${pct}%;"></div>
+                                </div>
+                                <span style="font-size: 0.75rem;">${pct}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="app.openDebtModal('${d.id}')">✏️</button>
+                            <button class="btn btn-outline btn-sm" onclick="app.deleteDebt('${d.id}')" style="color: var(--accent-red);">🗑️</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            saveRadiography(event) {
+                event.preventDefault();
+                this.data.radiography = {
+                    income: parseFloat(document.getElementById('radIncome').value) || 0,
+                    fixed: parseFloat(document.getElementById('radFixed').value) || 0,
+                    variable: parseFloat(document.getElementById('radVariable').value) || 0,
+                    extraAvailable: parseFloat(document.getElementById('radExtraAvailable').value) || 0
+                };
+                this.saveData();
+                this.showToast('Radiografía financiera guardada');
+            }
+
+            renderRadiography() {
+                const totalMinPay = this.data.debts.reduce((sum, d) => d.status !== 'liquidada' ? sum + d.minPayment : sum, 0);
+                
+                document.getElementById('radIncome').value = this.data.radiography.income || '';
+                document.getElementById('radFixed').value = this.data.radiography.fixed || '';
+                document.getElementById('radVariable').value = this.data.radiography.variable || '';
+                document.getElementById('radMinDebt').value = totalMinPay;
+                document.getElementById('radExtraAvailable').value = this.data.radiography.extraAvailable || '';
+
+                const income = this.data.radiography.income || 0;
+                let pctDebt = 0;
+                if (income > 0) {
+                    pctDebt = Math.round((totalMinPay / income) * 100);
+                }
+
+                const freeMargin = income - (this.data.radiography.fixed + this.data.radiography.variable + totalMinPay);
+
+                document.getElementById('radPctDebt').innerText = `${pctDebt}%`;
+                document.getElementById('radFreeMargin').innerText = `$${freeMargin.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+                const badgeContainer = document.getElementById('radPressureBadge');
+                const msgBox = document.getElementById('radEmpatheticMessage');
+
+                if (income === 0) {
+                    badgeContainer.innerHTML = `<span class="badge badge-blue">Sin datos</span>`;
+                    msgBox.innerHTML = `Ingresa tus valores netos para ver el nivel de presión sobre tus ingresos.`;
+                    return;
+                }
+
+                if (pctDebt < 20) {
+                    badgeContainer.innerHTML = `<span class="badge badge-green">Manejable</span>`;
+                    msgBox.innerHTML = `💚 <strong>Excelente punto de partida:</strong> Tus deudas representan menos del 20% de tus ingresos. Tienes un margen amplio para acelerar pagos.`;
+                } else if (pctDebt < 35) {
+                    badgeContainer.innerHTML = `<span class="badge badge-yellow">Ajustado</span>`;
+                    msgBox.innerHTML = `💛 <strong>Zona de atención:</strong> Más de un tercio de tu dinero se va en cuotas. Enfócate en congelar nuevos consumos.`;
+                } else if (pctDebt < 50) {
+                    badgeContainer.innerHTML = `<span class="badge badge-red">Crítico</span>`;
+                    msgBox.innerHTML = `🧡 <strong>Alerta:</strong> Casi la mitad de tus ingresos está comprometida. Es hora de priorizar al máximo y reducir gastos hormiga.`;
+                } else {
+                    badgeContainer.innerHTML = `<span class="badge badge-red" style="background:#7F1D1D; color:white;">Emergencia</span>`;
+                    msgBox.innerHTML = `🚨 <strong>Estado de Emergencia:</strong> Tus cuotas superan el 50% de tus ingresos. Aplica inmediatamente el Plan de 30 Días para renegociar.`;
+                }
+            }
+
+            setQuizAnswer(qNum, value, el) {
+                this.quizAnswers[qNum] = value;
+                const parent = el.parentElement;
+                parent.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+                el.classList.add('selected');
+            }
+
+            calculateQuizMethod() {
+                const q1 = this.quizAnswers[1];
+                const q2 = this.quizAnswers[2];
+                const q3 = this.quizAnswers[3];
+                const q4 = this.quizAnswers[4];
+
+                let recommended = 'snowball';
+                let reason = '';
+
+                if (q3 === true) {
+                    recommended = 'emotional';
+                    reason = 'Tienes una deuda particular que te genera alto estrés. Aliviar la carga emocional te dará la calma para seguir.';
+                } else if (q1 === true && q2 === false) {
+                    recommended = 'snowball';
+                    reason = 'Necesitas victorias rápidas. El método Bola de Nieve elimina deudas pequeñas primero para darte empuje visual.';
+                } else if (q2 === true && q4 === true) {
+                    recommended = 'avalanche';
+                    reason = 'Tu disciplina te permite optimizar intereses. El método Avalancha ataca primero la mayor tasa de interés.';
+                } else {
+                    recommended = 'mixed';
+                    reason = 'Un enfoque híbrido te dará una primera victoria rápida y luego optimizará los intereses del resto.';
+                }
+
+                this.data.method = recommended;
+                this.saveData();
+
+                const names = {
+                    snowball: 'Bola de Nieve ⛄',
+                    avalanche: 'Avalancha 🏔️',
+                    emotional: 'Emocional 🤍',
+                    mixed: 'Mixto ⚡'
+                };
+
+                const resDiv = document.getElementById('methodResult');
+                resDiv.style.display = 'block';
+                resDiv.innerHTML = `
+                    <div class="banner-quote">
+                        <h3 style="font-size: 1.1rem; color: var(--accent-green); margin-bottom: 0.5rem;">Estrategia Activada: ${names[recommended]}</h3>
+                        <p>${reason}</p>
+                        <p style="margin-top: 0.75rem; font-weight: 700; font-size: 0.85rem;">tus deudas se han reordenado automáticamente.</p>
+                    </div>
+                `;
+
+                this.showToast(`Método actual cambiado a: ${names[recommended]}`);
+            }
+
+            renderPlanner() {
+                const sorted = this.getSortedDebts();
+                const active = sorted.filter(d => d.status !== 'liquidada');
+                const activeContainer = document.getElementById('plannerActiveDebt');
+
+                if (active.length === 0) {
+                    activeContainer.innerHTML = `<p style="color: var(--text-muted);">¡Felicidades! No tienes deudas activas actualmente.</p>`;
+                } else {
+                    const priority = active[0];
+                    const next = active[1];
+                    const extra = this.data.radiography.extraAvailable || 0;
+                    const totalPay = priority.minPayment + extra;
+
+                    // Rough estimation of months to payoff
+                    let months = 0;
+                    if (totalPay > 0) {
+                        months = Math.ceil(priority.currentBalance / totalPay);
+                    }
+
+                    activeContainer.innerHTML = `
+                        <div style="background: var(--primary-light); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 0.75rem;">
+                            <span class="badge badge-green">🎯 Deuda Prioritaria a Atacar</span>
+                            <h3 style="font-size: 1.2rem; margin: 0.35rem 0;">${priority.name}</h3>
+                            <p style="font-size: 0.85rem;">Saldo: <strong>$${priority.currentBalance.toLocaleString('en-US')}</strong> | Interés: <strong>${priority.interest}%</strong></p>
+                            <p style="font-size: 0.85rem; margin-top: 0.25rem;">Pago Sugerido: <strong>$${totalPay.toLocaleString('en-US')}</strong> (Mín. $${priority.minPayment} + Extra $${extra})</p>
+                            <p style="font-size: 0.85rem; color: var(--accent-green); margin-top: 0.35rem;">⌛ Tiempo estimado para liquidar esta deuda: <strong>~${months} meses</strong></p>
+                        </div>
+                        ${next ? `<p style="font-size: 0.8rem; color: var(--text-muted);">Siguiente en la lista: <strong>${next.name}</strong> ($${next.currentBalance.toLocaleString('en-US')})</p>` : ''}
+                    `;
+                }
+
+                // Populate Selects
+                const paySelect = document.getElementById('payDebtSelect');
+                const calcSelect = document.getElementById('calcDebtSelect');
+                paySelect.innerHTML = '';
+                calcSelect.innerHTML = '';
+
+                this.data.debts.forEach(d => {
+                    const opt1 = document.createElement('option');
+                    opt1.value = d.id;
+                    opt1.innerText = `${d.name} (Saldo: $${d.currentBalance})`;
+                    paySelect.appendChild(opt1);
+
+                    const opt2 = document.createElement('option');
+                    opt2.value = d.id;
+                    opt2.innerText = `${d.name} (Saldo: $${d.currentBalance})`;
+                    calcSelect.appendChild(opt2);
+                });
+            }
+
+            calculateExtraPayment(event) {
+                event.preventDefault();
+                const debtId = document.getElementById('calcDebtSelect').value;
+                const extra = parseFloat(document.getElementById('calcExtraAmount').value) || 0;
+                const debt = this.data.debts.find(d => d.id === debtId);
+
+                if (!debt) return;
+
+                const resBox = document.getElementById('extraCalcResult');
+                resBox.style.display = 'block';
+
+                const balance = debt.currentBalance;
+                const min = debt.minPayment;
+                
+                // Months with only min
+                const monthsOnlyMin = min > 0 ? Math.ceil(balance / min) : 999;
+                
+                // Months with min + extra
+                const monthsWithExtra = (min + extra) > 0 ? Math.ceil(balance / (min + extra)) : 999;
+
+                const monthsSaved = Math.max(0, monthsOnlyMin - monthsWithExtra);
+
+                resBox.innerHTML = `
+                    <h4 style="font-size: 0.95rem; color: var(--primary);">Resultado del Simulación para ${debt.name}:</h4>
+                    <p style="font-size: 0.85rem; margin-top: 0.35rem;">
+                        • Con solo pago mínimo: <strong>${monthsOnlyMin} meses</strong><br>
+                        • Con $${extra} abonados extra: <strong>${monthsWithExtra} meses</strong><br>
+                        🎉 <strong>¡Te ahorras ${monthsSaved} meses de pagos!</strong>
+                    </p>
+                `;
+            }
+
+            openPaymentModal() {
+                this.openModal('paymentModal');
+            }
+
+            savePayment(event) {
+                event.preventDefault();
+                const debtId = document.getElementById('payDebtSelect').value;
+                const amount = parseFloat(document.getElementById('payAmount').value) || 0;
+                const date = document.getElementById('payDate').value;
+                const type = document.getElementById('payType').value;
+
+                const debt = this.data.debts.find(d => d.id === debtId);
+                if (!debt) return;
+
+                debt.currentBalance = Math.max(0, debt.currentBalance - amount);
+                if (debt.currentBalance === 0) {
+                    debt.status = 'liquidada';
+                }
+
+                this.data.payments.push({
+                    id: 'pay_' + Date.now(),
+                    debtId,
+                    debtName: debt.name,
+                    amount,
+                    date,
+                    type
+                });
+
+                this.closeModal('paymentModal');
+                this.saveData();
+                this.showToast(`Pago registrado para ${debt.name}`);
+            }
+
+            addAntExpense(event) {
+                event.preventDefault();
+                const name = document.getElementById('antName').value.trim();
+                const amount = parseFloat(document.getElementById('antAmount').value) || 0;
+                const freq = document.getElementById('antFreq').value;
+                const cat = document.getElementById('antCat').value;
+
+                let monthlyCost = amount;
+                if (freq === 'diario') monthlyCost = amount * 30;
+                if (freq === 'semanal') monthlyCost = amount * 4.33;
+
+                this.data.expenses.push({
+                    id: 'ant_' + Date.now(),
+                    name,
+                    amount,
+                    freq,
+                    cat,
+                    monthlyCost
+                });
+
+                document.getElementById('antForm').reset();
+                this.saveData();
+                this.showToast('Gasto hormiga registrado');
+            }
+
+            deleteAntExpense(id) {
+                this.data.expenses = this.data.expenses.filter(e => e.id !== id);
+                this.saveData();
+            }
+
+            renderAntExpenses() {
+                const tbody = document.getElementById('antTableBody');
+                tbody.innerHTML = '';
+
+                let totalMonthly = 0;
+
+                this.data.expenses.forEach(e => {
+                    totalMonthly += e.monthlyCost;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${e.name}</strong></td>
+                        <td style="text-transform: capitalize;">${e.cat}</td>
+                        <td style="color: var(--accent-red); font-weight: 700;">$${e.monthlyCost.toFixed(2)}</td>
+                        <td><button class="btn btn-outline btn-sm" onclick="app.deleteAntExpense('${e.id}')">🗑️</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                const totalAnnual = totalMonthly * 12;
+
+                document.getElementById('antTotalMonthly').innerText = `$${totalMonthly.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                document.getElementById('antTotalAnnual').innerText = `Eso equivale a $${totalAnnual.toLocaleString('en-US', { minimumFractionDigits: 2 })} al año`;
+
+                const insightBox = document.getElementById('antInsightBox');
+                if (totalMonthly > 0) {
+                    insightBox.style.display = 'block';
+                    insightBox.innerHTML = `
+                        💡 <strong>Insight Financiero:</strong> Si rediriges la mitad de este dinero ($${(totalMonthly / 2).toFixed(2)}/mes) directamente a tu deuda prioritaria, podrías reducir drásticamente tu tiempo de saldado.
+                    `;
+                } else {
+                    insightBox.style.display = 'none';
+                }
+            }
+
+            togglePlanTask(key, el) {
+                this.data.plan30[key] = el.checked;
+                if (el.checked) {
+                    el.closest('.checklist-item').classList.add('completed');
+                } else {
+                    el.closest('.checklist-item').classList.remove('completed');
+                }
+                this.saveData();
+            }
+
+            renderPlan30() {
+                const checkboxes = document.querySelectorAll('#tab-plan30 input[type="checkbox"]');
+                let total = checkboxes.length;
+                let checkedCount = 0;
+
+                checkboxes.forEach(cb => {
+                    const onclickAttr = cb.getAttribute('onchange');
+                    const match = onclickAttr.match(/'([^']+)'/);
+                    if (match && match[1]) {
+                        const key = match[1];
+                        const isDone = !!this.data.plan30[key];
+                        cb.checked = isDone;
+                        if (isDone) {
+                            cb.closest('.checklist-item').classList.add('completed');
+                            checkedCount++;
+                        } else {
+                            cb.closest('.checklist-item').classList.remove('completed');
+                        }
+                    }
+                });
+
+                const pct = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+                document.getElementById('plan30Progress').innerText = `${pct}% completado`;
+            }
+
+            saveFund(event) {
+                event.preventDefault();
+                this.data.fund = {
+                    current: parseFloat(document.getElementById('fundCurrent').value) || 0,
+                    goal: parseFloat(document.getElementById('fundGoal').value) || 1000,
+                    monthly: parseFloat(document.getElementById('fundMonthly').value) || 0
+                };
+                this.saveData();
+                this.showToast('Fondo de emergencia actualizado');
+            }
+
+            toggleFavIdea(id) {
+                this.data.favIdeas[id] = !this.data.favIdeas[id];
+                this.saveData();
+            }
+
+            renderFundAndExtra() {
+                const current = this.data.fund.current || 0;
+                const goal = this.data.fund.goal || 1000;
+
+                document.getElementById('fundCurrent').value = current;
+                document.getElementById('fundGoal').value = goal;
+                document.getElementById('fundMonthly').value = this.data.fund.monthly || 0;
+
+                const pct = goal > 0 ? Math.min(100, Math.round((current / goal) * 100)) : 0;
+                document.getElementById('fundThermometerFill').style.width = `${pct}%`;
+                document.getElementById('fundThermometerPct').innerText = `${pct}%`;
+
+                // Render Ideas
+                const lib = document.getElementById('extraIncomeLibrary');
+                lib.innerHTML = '';
+
+                EXTRA_INCOME_IDEAS.forEach(idea => {
+                    const isFav = !!this.data.favIdeas[idea.id];
+                    const div = document.createElement('div');
+                    div.className = 'card';
+                    div.style.backgroundColor = 'var(--bg-main)';
+                    div.style.padding = '0.85rem';
+                    div.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <h4 style="font-size: 0.95rem;">${idea.title}</h4>
+                            <button class="btn btn-outline btn-sm" onclick="app.toggleFavIdea('${idea.id}')">
+                                ${isFav ? '⭐ Favorito' : '☆ Guardar'}
+                            </button>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;"><strong>Requisito:</strong> ${idea.req}</p>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);"><strong>Primer paso:</strong> ${idea.step}</p>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                            <span class="badge badge-green">${idea.gain}</span>
+                            <span class="badge badge-blue">Dif: ${idea.diff}</span>
+                        </div>
+                    `;
+                    lib.appendChild(div);
+                });
+            }
+
+            toggleHabit(key, el) {
+                this.data.habits[key] = el.checked;
+                if (el.checked) {
+                    el.closest('.checklist-item').classList.add('completed');
+                } else {
+                    el.closest('.checklist-item').classList.remove('completed');
+                }
+                this.saveData();
+            }
+
+            renderHabits() {
+                const checkboxes = document.querySelectorAll('#habitsList input[type="checkbox"]');
+                checkboxes.forEach(cb => {
+                    const onclickAttr = cb.getAttribute('onchange');
+                    const match = onclickAttr.match(/'([^']+)'/);
+                    if (match && match[1]) {
+                        const key = match[1];
+                        const isDone = !!this.data.habits[key];
+                        cb.checked = isDone;
+                        if (isDone) {
+                            cb.closest('.checklist-item').classList.add('completed');
+                        } else {
+                            cb.closest('.checklist-item').classList.remove('completed');
+                        }
+                    }
+                });
+            }
+
+            generateOnePageText() {
+                const totalDebt = this.data.debts.reduce((sum, d) => d.status !== 'liquidada' ? sum + d.currentBalance : sum, 0);
+                const sorted = this.getSortedDebts();
+                const priority = sorted.find(d => d.status !== 'liquidada');
+
+                return `==============================================
+DEUDA CERO — MI PLAN FINANCIERO EN UNA PÁGINA
+==============================================
+
+• Ingreso Neto Mensual: $${(this.data.radiography.income || 0).toFixed(2)}
+• Deuda Total Restante: $${totalDebt.toFixed(2)}
+• Método Seleccionado: ${(this.data.method || 'bola de nieve').toUpperCase()}
+• Deuda Prioritaria Actual: ${priority ? priority.name : 'Ninguna'}
+• Dinero Extra Disponible: $${(this.data.radiography.extraAvailable || 0).toFixed(2)}
+
+METAS CLAVE:
+[ ] Corto Plazo (30 días): Completar checklist de emergencia y primer pago extra.
+[ ] Fondo de Emergencia: Alcanzar $${(this.data.fund.goal || 1000).toFixed(2)} (Actual: $${(this.data.fund.current || 0).toFixed(2)}).
+
+COMPROMISO SEMANAL:
+- Revisar saldos todos los viernes.
+- Celebrar avances con actividades sin costo.
+
+"Las deudas no te definen. Tus próximos movimientos sí pueden cambiar tu historia."
+==============================================`;
+            }
+
+            renderOnePagePlan() {
+                const text = this.generateOnePageText();
+                document.getElementById('onePageContainer').innerHTML = `<pre style="white-space: pre-wrap; font-family: monospace; font-size: 0.85rem;">${text}</pre>`;
+            }
+
+            copyOnePagePlan() {
+                const text = this.generateOnePageText();
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                this.showToast('Plan copiado al portapapeles');
+            }
+
+            downloadOnePagePlan() {
+                const text = this.generateOnePageText();
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Plan_Deuda_Cero.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showToast('Descargando plan...');
+            }
+
+            renderHistory() {
+                // Payment History Table
+                const tbody = document.getElementById('paymentHistoryBody');
+                tbody.innerHTML = '';
+
+                if (this.data.payments.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Aún no se han registrado pagos.</td></tr>`;
+                } else {
+                    [...this.data.payments].reverse().forEach(p => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${p.date}</td>
+                            <td><strong>${p.debtName}</strong></td>
+                            <td style="color: var(--accent-green); font-weight: 700;">$${p.amount.toFixed(2)}</td>
+                            <td style="text-transform: capitalize;">${p.type}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                // Bar Chart Visuals
+                const barContainer = document.getElementById('debtBarChart');
+                barContainer.innerHTML = '';
+
+                if (this.data.debts.length === 0) {
+                    barContainer.innerHTML = `<p style="color: var(--text-muted);">Sin datos de deudas.</p>`;
+                    return;
+                }
+
+                this.data.debts.forEach(d => {
+                    let pct = 0;
+                    if (d.initialAmount > 0) {
+                        pct = Math.min(100, Math.max(0, Math.round(((d.initialAmount - d.currentBalance) / d.initialAmount) * 100)));
+                    }
+
+                    const div = document.createElement('div');
+                    div.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
+                            <span><strong>${d.name}</strong></span>
+                            <span>$${d.currentBalance} de $${d.initialAmount} (${pct}% pagado)</span>
+                        </div>
+                        <div class="progress-bar-bg" style="height: 14px;">
+                            <div class="progress-bar-fill" style="width: ${pct}%;"></div>
+                        </div>
+                    `;
+                    barContainer.appendChild(div);
+                });
+            }
+
+            exportBackupJSON() {
+                const jsonStr = JSON.stringify(this.data, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `DeudaCero_Backup_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showToast('Respaldo descargado');
+            }
+
+            importBackupJSON(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (imported && typeof imported === 'object') {
+                            this.data = imported;
+                            this.saveData();
+                            this.showToast('Respaldo importado con éxito');
+                        }
+                    } catch (err) {
+                        alert('El archivo no es un JSON válido.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            confirmResetData() {
+                if (confirm('⚠️ ATENCIÓN: Se borrarán permanentemente todos tus registros de deudas, pagos y avances. ¿Deseas continuar?')) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    location.reload();
+                }
+            }
+        }
+
+        // Initialize application on DOM load
+        let app;
+        window.addEventListener('DOMContentLoaded', () => {
+            app = new App();
+        });
+    </script>
+</body>
+</html>
